@@ -1,0 +1,90 @@
+# Desarrollo (por defecto): `docker compose up` con COMPOSE_PROFILES=dev en .env
+# Producción en VPS: COMPOSE_PROFILES=prod docker compose up -d
+# O en el servidor: export COMPOSE_PROFILES=prod
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["dev", "prod"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATABASE_USERNAME:-strapi}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-strapi}
+      POSTGRES_DB: ${DATABASE_NAME:-strapi}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DATABASE_USERNAME:-strapi} -d ${DATABASE_NAME:-strapi}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  strapi-dev:
+    image: node:20-bookworm-slim
+    profiles: ["dev"]
+    container_name: cheky-strapi-dev
+    working_dir: /srv/app
+    command:
+      - sh
+      - -c
+      - |
+        apt-get update -qq && apt-get install -y --no-install-recommends build-essential python3 \
+          && rm -rf /var/lib/apt/lists/* \
+          && npm ci \
+          && npm run develop
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: ${DATABASE_NAME:-strapi}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-strapi}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-strapi}
+      DATABASE_SSL: "false"
+    ports:
+      - "${STRAPI_PORT:-1337}:1337"
+    volumes:
+      - .:/srv/app
+      - strapi_node_modules:/srv/app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  strapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["prod"]
+    container_name: cheky-strapi
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: ${DATABASE_NAME:-strapi}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-strapi}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-strapi}
+      DATABASE_SSL: "false"
+    ports:
+      - "${STRAPI_PORT:-1337}:1337"
+    volumes:
+      - strapi_uploads:/srv/app/public/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  strapi_node_modules:
+  strapi_uploads:

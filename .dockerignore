@@ -1,0 +1,16 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+.tmp
+dist
+.strapi
+.env
+.env.*
+!.env.example
+*.md
+coverage
+.idea
+.vscode
+public/uploads/*
+!public/uploads/.gitkeep
