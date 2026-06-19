@@ -1,0 +1,31 @@
+{
+  "kind": "singleType",
+  "collectionName": "hero_sections",
+  "info": {
+    "singularName": "hero-section",
+    "pluralName": "hero-sections",
+    "displayName": "Hero Section"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "default": "Hero Section - Landing"
+    },
+    "dashboardMockupImage": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": ["images"]
+    },
+    "dashboardMockupAlt": {
+      "type": "string",
+      "required": false,
+      "default": "Vista previa del dashboard de Cheky mostrando un resultado de check con score de confiabilidad"
+    }
+  }
+}

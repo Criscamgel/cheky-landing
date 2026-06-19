@@ -1,0 +1,31 @@
+{
+  "kind": "singleType",
+  "collectionName": "result_preview_sections",
+  "info": {
+    "singularName": "result-preview-section",
+    "pluralName": "result-preview-sections",
+    "displayName": "Result Preview Section"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "default": "Result Preview Section - Landing"
+    },
+    "dashboardScreenshot": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": ["images"]
+    },
+    "dashboardScreenshotAlt": {
+      "type": "string",
+      "required": false,
+      "default": "Vista del dashboard de Cheky con gráficas de análisis y resultado de un check"
+    }
+  }
+}
